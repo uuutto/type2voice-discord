@@ -9,6 +9,12 @@
 !/docs/
 /docs/*
 !/docs/studio.png
+!/docs/mini.png
+!/docs/voices.png
+!/docs/api.png
+!/docs/key.png
+!/docs/audio.png
+!/docs/local.png
 
 .tools/
 **/bin/
