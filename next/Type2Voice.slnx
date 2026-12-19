@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="src/Type2Voice.Core/Type2Voice.Core.csproj" />
+  <Project Path="src/Type2Voice.Windows/Type2Voice.Windows.csproj" />
+  <Project Path="src/Type2Voice.Presentation/Type2Voice.Presentation.csproj" />
+  <Project Path="src/Type2Voice.Cli/Type2Voice.Cli.csproj" />
+  <Project Path="src/Type2Voice.Desktop/Type2Voice.Desktop.csproj" />
+  <Project Path="src/Type2Voice.Studio/Type2Voice.Studio.csproj" />
+  <Project Path="tests/Type2Voice.Tests/Type2Voice.Tests.csproj" />
+</Solution>

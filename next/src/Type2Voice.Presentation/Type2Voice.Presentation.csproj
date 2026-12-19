@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../Type2Voice.Core/Type2Voice.Core.csproj" /></ItemGroup></Project>

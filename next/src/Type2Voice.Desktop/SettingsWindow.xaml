@@ -1,0 +1,44 @@
+<Window x:Class="Type2Voice.Desktop.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Type2Voice · 设置" Width="820" Height="740" MinWidth="740" MinHeight="650" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid Margin="26,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel Margin="0,0,0,18"><TextBlock Text="让它适合你的习惯" FontSize="23" FontWeight="SemiBold"/><TextBlock Text="声音、输出和常用短语，保存在这台电脑上。" Foreground="{StaticResource Muted}" Margin="0,6,0,0"/></StackPanel>
+    <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+      <TabItem Header="连接与服务" Padding="16,8"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="3,18,8,8">
+        <TextBlock Text="语音服务" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <ComboBox x:Name="ProviderCombo" AutomationProperties.Name="语音服务" AutomationProperties.AutomationId="ProviderCombo"><ComboBoxItem Content="MiniMax" Tag="MiniMax"/><ComboBoxItem Content="豆包语音合成 2.0" Tag="Doubao"/></ComboBox>
+        <TextBlock Text="切换后使用各自的音色库与缓存，保存并应用后生效。" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,7,0,18"/>
+        <TextBlock Text="音频输出设备" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <DockPanel><Button Content="刷新" Click="RefreshDevices" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="13,6"/><ComboBox x:Name="DeviceCombo" DisplayMemberPath="Name" SelectedValuePath="Id" AutomationProperties.AutomationId="OutputDeviceCombo"/></DockPanel>
+        <TextBlock Text="Discord 的输入设备选择 CABLE Output。设备不可用时会停止，不自动改到扬声器。" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,7,0,18"/>
+        <TextBlock Text="MiniMax API Key" FontWeight="SemiBold"/>
+        <TextBlock x:Name="CredentialStatus" Foreground="{StaticResource Accent}" FontSize="11" Margin="0,6,0,9"/>
+        <DockPanel><Button Content="保存密钥" Click="SaveCredential" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="13,7"/><PasswordBox x:Name="ApiKeyBox" Padding="9,8" BorderBrush="{StaticResource Line}" AutomationProperties.Name="MiniMax API Key" AutomationProperties.AutomationId="ApiKeyBox"/></DockPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0"><Button Content="导入并保存旧配置密钥" Click="ImportCredential" Padding="11,6" FontSize="11"/><Button Content="移除已存密钥" Click="RemoveCredential" Margin="8,0,0,0" Padding="11,6" FontSize="11"/></StackPanel>
+        <TextBlock Text="密钥存入 Windows 凭据管理器，不写入设置文件。留空不修改；保存并应用后生效。" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,8,0,18"/>
+        <TextBlock Text="豆包 API Key" FontWeight="SemiBold"/>
+        <TextBlock x:Name="DoubaoCredentialStatus" Foreground="{StaticResource Accent}" FontSize="11" Margin="0,6,0,9"/>
+        <DockPanel><Button Content="保存豆包密钥" Click="SaveDoubaoCredential" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="13,7"/><PasswordBox x:Name="DoubaoApiKeyBox" Padding="9,8" BorderBrush="{StaticResource Line}" AutomationProperties.Name="豆包 API Key" AutomationProperties.AutomationId="DoubaoApiKeyBox"/></DockPanel>
+        <Button Content="移除豆包密钥" Click="RemoveDoubaoCredential" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="11,6" FontSize="11"/>
+        <TextBlock Text="在火山引擎开通语音合成 2.0 并创建 API Key。豆包中文合成只需此密钥；普通文本转日文、英文仍使用 MiniMax 密钥翻译。" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,8,0,18"/>
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <StackPanel><TextBlock Text="MiniMax 合成模型" Margin="0,0,0,7"/><ComboBox x:Name="ModelCombo"><ComboBoxItem Content="speech-2.8-turbo"/><ComboBoxItem Content="speech-2.8-hd"/></ComboBox></StackPanel>
+          <StackPanel Grid.Column="2"><TextBlock Text="MiniMax 服务／翻译区域" Margin="0,0,0,7"/><ComboBox x:Name="RegionCombo"><ComboBoxItem Content="中国区 · minimaxi.com" Tag="wss://api.minimaxi.com/ws/v1/t2a_v2"/><ComboBoxItem Content="国际区 · minimax.io" Tag="wss://api.minimax.io/ws/v1/t2a_v2"/></ComboBox></StackPanel>
+        </Grid>
+        <TextBlock Text="输出语言在主窗口切换。普通中文文本转日文、英文时会先在线翻译，使用文本模型额度；四条默认短语使用内置译文。程序不注册全局快捷键。" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,22,0,0"/>
+      </StackPanel></ScrollViewer></TabItem>
+      <TabItem Header="音色与短语" Padding="16,8"><Grid Margin="3,18,3,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,10"><TextBlock Text="MiniMax 音色库" FontWeight="SemiBold"/><TextBlock Text="填写 MiniMax Voice ID；豆包音色请在“豆包音色”页修改。" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,0"/></StackPanel>
+        <DataGrid Grid.Row="1" x:Name="VoicesGrid" CanUserAddRows="True" CanUserDeleteRows="True" AutomationProperties.AutomationId="VoiceRegistry"><DataGrid.Columns><DataGridTextColumn Header="显示名称" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="180"/><DataGridTextColumn Header="Voice ID" Binding="{Binding Id, UpdateSourceTrigger=PropertyChanged}" Width="*"/></DataGrid.Columns></DataGrid>
+        <StackPanel Grid.Row="2" Margin="0,18,0,10"><TextBlock Text="快捷短语" FontWeight="SemiBold"/><TextBlock Text="最后一行可添加，选中行按 Delete 删除；最多 24 条。" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,0"/></StackPanel>
+        <DataGrid Grid.Row="3" x:Name="PhrasesGrid" CanUserAddRows="True" CanUserDeleteRows="True" AutomationProperties.AutomationId="PhraseRegistry"><DataGrid.Columns><DataGridTextColumn Header="播报内容（中文）" Binding="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Width="*"/></DataGrid.Columns></DataGrid>
+      </Grid></TabItem>
+      <TabItem Header="豆包音色" Padding="16,8"><Grid Margin="3,18,3,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,12"><TextBlock Text="豆包语音合成 2.0 音色库" FontWeight="SemiBold"/><TextBlock Text="从火山引擎音色库复制 Speaker ID。默认提供 Vivi；选中语音服务后，主窗口显示此处的音色。" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,7,0,0"/></StackPanel>
+        <DataGrid Grid.Row="1" x:Name="DoubaoVoicesGrid" CanUserAddRows="True" CanUserDeleteRows="True" AutomationProperties.AutomationId="DoubaoVoiceRegistry"><DataGrid.Columns><DataGridTextColumn Header="显示名称" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="180"/><DataGridTextColumn Header="Speaker ID" Binding="{Binding Id, UpdateSourceTrigger=PropertyChanged}" Width="*"/></DataGrid.Columns></DataGrid>
+      </Grid></TabItem>
+    </TabControl>
+    <Grid Grid.Row="2" Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock x:Name="ErrorText" Foreground="#AE4A2A" FontSize="12" Margin="0,0,18,0" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal"><Button Content="取消" IsCancel="True" Margin="0,0,8,0"/><Button x:Name="ApplyButton" Content="保存并应用" Click="ApplySettings" Style="{StaticResource PrimaryButton}" AutomationProperties.AutomationId="ApplySettingsButton"/></StackPanel>
+    </Grid>
+  </Grid>
+</Window>

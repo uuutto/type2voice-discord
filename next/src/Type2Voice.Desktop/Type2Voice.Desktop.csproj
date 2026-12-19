@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Type2Voice</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Type2Voice.Core/Type2Voice.Core.csproj" />
+    <ProjectReference Include="../Type2Voice.Windows/Type2Voice.Windows.csproj" />
+    <ProjectReference Include="../Type2Voice.Presentation/Type2Voice.Presentation.csproj" />
+  </ItemGroup>
+</Project>
