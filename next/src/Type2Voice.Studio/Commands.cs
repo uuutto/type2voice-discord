@@ -32,7 +32,10 @@ internal sealed partial class Shell
                 case "init":
                     ready = true;
                     if (state == null) throw new InvalidOperationException("没有可读取的音色配置。");
-                    Post(new { type = "init", state, root = studioRoot, keys = CloudVoice.Available(), devices = await Task.Run(Devices) });
+                    var linked = state["voices"]!.AsArray()
+                        .Where(v => v!.S("src") == "g" && Guid.TryParseExact(v!.S("vid"), "N", out _))
+                        .Select(v => v!.S("vid")).Where(id => speech.V5.Read(id) != null).ToArray();
+                    Post(new { type = "init", state, root = studioRoot, keys = CloudVoice.Available(), devices = await Task.Run(Devices), linked });
                     web.Focus();
                     _ = Warm(); break;
                 case "save":
@@ -79,6 +82,27 @@ internal sealed partial class Shell
                 case "clearCache":
                     await Task.Run(speech.Clear);
                     Post(new { type = "cleared" }); break;
+                case "v5Pick": PickV5File(msg.S("field")); break;
+                case "v5Edit":
+                    var existing = msg.S("id");
+                    Post(new { type = "v5Edit", id = existing, profile = speech.V5.Read(existing), clone = msg.B("clone") }); break;
+                case "v5Save":
+                    var profile = msg["profile"]!.Deserialize<SovitsProfile>(json)!;
+                    var v5id = msg.S("id");
+                    if (v5id == "") v5id = Guid.NewGuid().ToString("N");
+                    speech.V5.Save(v5id, profile);
+                    if (speech.V5.LoadedId == v5id) await speech.V5.UnloadAsync();
+                    Post(new { type = "v5Saved", id = v5id, name = msg.S("name") }); break;
+                case "v5Forget":
+                    speech.V5.Forget(msg.S("id"));
+                    if (speech.V5.LoadedId == msg.S("id")) await speech.V5.UnloadAsync();
+                    break;
+                case "v5Warm":
+                    var selected = speech.V5.Resolve(msg.S("id"));
+                    await Task.Run(() => speech.V5.WarmAsync(selected, CancellationToken.None));
+                    Notify("GPT-SoVITS " + speech.V5.Status); break;
+                case "v5Unload":
+                    await speech.V5.UnloadAsync(); break;
                 case "model":
                     await speech.Model(msg.B("on"), studioRoot, msg.S("device", "auto"), (int)msg.D("idle", 10));
                     Post(new { type = "model", value = speech.Status }); break;
@@ -162,6 +186,41 @@ internal sealed partial class Shell
             Post(new { type = ticket.Length > 0 ? "failed" : "error", ticket, error = Errors.Explain(e) });
             if (speech != null) Post(new { type = "model", value = speech.Status });
         }
+    }
+
+    private void PickV5File(string field)
+    {
+        if (field == "root")
+        {
+            var folder = new OpenFolderDialog { Title = "选择 GPT-SoVITS V5 整合包根目录（包含 GPT_SoVITS）" };
+            if (folder.ShowDialog(this) != true) return;
+            string path = folder.FolderName;
+            if (Path.GetFileName(path).Equals("GPT_SoVITS", StringComparison.OrdinalIgnoreCase)
+                && Directory.Exists(Path.Combine(path, "TTS_infer_pack"))) path = Path.GetDirectoryName(path)!;
+            Post(new { type = "v5Path", field, path, python = SovitsProfile.FindPython(path) });
+            return;
+        }
+        var (title, filter) = field switch
+        {
+            "gpt" => ("选择 GPT 权重", "GPT 权重|*.ckpt"),
+            "soVits" => ("选择 V5 Dev 或 Turbo 权重", "SoVITS 权重|*.pth"),
+            "reference" => ("选择 3–10 秒参考音频", "WAV 音频|*.wav"),
+            "python" => ("选择整合包或虚拟环境的 Python", "Python 解释器|python.exe"),
+            _ => throw new ArgumentException("未知文件类型。")
+        };
+        var picker = new Microsoft.Win32.OpenFileDialog { Title = title, Filter = filter };
+        if (picker.ShowDialog(this) != true) return;
+        string prompt = "";
+        if (field == "reference")
+        {
+            var txt = new FileInfo(Path.ChangeExtension(picker.FileName, ".txt"));
+            if (txt.Exists && txt.Length <= 4096)
+            {
+                var text = File.ReadAllText(txt.FullName).Trim();
+                if (text.Length <= 1000 && !text.Contains('\uFFFD')) prompt = text;
+            }
+        }
+        Post(new { type = "v5Path", field, path = picker.FileName, prompt });
     }
 
     private object Describe(string key, string name)

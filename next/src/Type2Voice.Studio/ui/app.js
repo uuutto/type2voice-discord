@@ -34,7 +34,7 @@ const toggle = (key, on, title) =>
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 const formatSpeed = (n) => n.toFixed(2).replace(/(\.\d)0$/, '$1')
 const languages = { C: '中文', J: '日文', E: '英文' }
-const providers = { d: '豆包', m: 'MiniMax', l: '本地' }
+const providers = { d: '豆包', m: 'MiniMax', l: '本地', g: 'GPT-SoVITS' }
 let db = null
 const voices = () => db.voices
 const getV = (id) => voices().find((v) => v.id === id) || voices()[0]
@@ -67,6 +67,7 @@ function toast(msg, ms = 2500) {
   toastT = setTimeout(() => el.classList.remove('visible'), ms)
 }
 function speaker(id, size = 34) {
+  if (voices().some(v => v.id === id && v.src === 'g')) id = 'v5'
   return '<img class="avatar" src="' + portrait(id) + '" width="' + size + '" height="' + size + '" alt="">'
 }
 function badge(id) {
@@ -168,7 +169,7 @@ function languagesBar() {
               'lang',
               n,
               l === db.lang ? 'selected' : '',
-              local() && l !== 'C' ? '本地模型仅开放中文' : '',
+              local() && l !== 'C' ? '四时小路仅支持中文' : '',
               l,
               (local() && l !== 'C' ? 'disabled ' : '') + 'aria-pressed="' + (l === db.lang) + '"',
             ),
@@ -186,7 +187,7 @@ function titlebar() {
   return (
     '<header>' +
     mark() +
-    '<strong>Type2Voice</strong><span class="version">2.0</span><div class="grow"></div>' +
+    '<strong>Type2Voice</strong><span class="version">2.1</span><div class="grow"></div>' +
     btn(
       'mini',
       ic(mini ? 'expand' : 'picture-in-picture-2', 16) + (mini ? '展开' : '迷你模式'),
@@ -390,7 +391,7 @@ function rows() {
   const data = db[tab].filter(
     (r) =>
       (tab !== 'favs' || !folder || folder === r.folder) &&
-      (!filter || (filter === 'audio' ? audioOf(r) : getV(r.v).src === filter)) &&
+      (!filter || (filter === 'audio' ? audioOf(r) : getV(r.v).src === filter || (filter === 'l' && getV(r.v).src === 'g'))) &&
       [r.label, r.t, r.m, r.tags, r.memo, r.name, getV(r.v).name, providers[getV(r.v).src], tr(r)]
         .join(' ')
         .toLowerCase()

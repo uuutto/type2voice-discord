@@ -1,6 +1,6 @@
 # Type2Voice 旧版桌面程序
 
-本文只适用于之前的 WPF 版本。当前版本请看 [Type2Voice 2.0 使用说明](STUDIO.md)。
+本文只适用于之前的 WPF 版本。当前版本请看 [Type2Voice 使用说明](STUDIO.md)。
 
 Windows 11 x64，.NET 10 / WPF。自包含运行包不需要安装 Python、SDK 或 .NET 运行时。
 

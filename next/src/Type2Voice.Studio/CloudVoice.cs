@@ -111,6 +111,7 @@ internal sealed class CloudVoice(string root) : IDisposable
     }
     public IAsyncEnumerable<PcmChunk> Synthesize(string src, SpeechRequest r, CancellationToken ct)
     {
+        if (src is not ("d" or "m")) throw new ArgumentException("本地音色不能调用云端合成。");
         string key = Key(src);
         if (key.Length == 0) throw new ArgumentException("请在设置的「音色与服务」中保存" + (src == "d" ? "豆包" : "MiniMax") + "密钥。");
         ITtsProvider provider = src == "d" ? new DoubaoProvider(http, key) : new MiniMaxProvider(key);

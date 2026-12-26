@@ -47,7 +47,30 @@ header .vr{height:16px;margin:0 6px}
 .currentName strong{font-size:18px;display:flex;align-items:center;gap:7px;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 .vinfo{display:flex;align-items:center;gap:8px;color:#c7c6dd;font-size:12px}
 .badge{display:inline-flex;align-items:center;height:19px;border-radius:5px;padding:0 6px;font-size:11px;font-weight:500;letter-spacing:.15px;background:color-mix(in srgb,var(--clr) 14%,transparent);color:var(--clr)}
-.m{--clr:#ffad94}.d{--clr:#8ebeff}.l{--clr:#64dcbd}
+.m{--clr:#ffad94}.d{--clr:#8ebeff}.l{--clr:#64dcbd}.g{--clr:#64dfe9}
+.light .vrow .g,.light .meta .g{--clr:#00747e}
+.v5Tools{display:flex;gap:6px;flex-shrink:0}
+.v5Separator{border-bottom:1px solid var(--line);margin:22px 0}
+.dialog.v5Dialog{width:min(615px,calc(100vw - 28px))}
+.v5Form h3{margin:12px 0 6px;color:var(--focus)}
+.v5Form .v5Pair{display:grid;grid-template-columns:minmax(0,1fr) 149px;gap:14px}
+.v5Form .v5Pair .field{margin:4px 0;align-content:start}
+.v5Pair select{width:100%}
+.v5Form .v5File{display:grid;grid-template-columns:86px minmax(0,1fr) 60px;align-items:center;gap:8px;margin:7px 0}
+.v5Form .v5File input{font-size:13px;min-width:0}
+.v5Form .v5File label{margin:0}
+.v5Form .v5File .soft,.v5Head .soft{padding:0 10px;height:34px;font-size:13px;flex-shrink:0}
+.v5Form .v5Pair textarea{height:60px;resize:vertical}
+.v5Form.form .v5Consent{display:flex;align-items:center;gap:8px;margin:9px 0}
+.v5Form .v5Consent input{width:15px;height:15px;accent-color:var(--btn);margin:0}
+.v5Form .note{margin:9px 0 0;padding:9px 11px}
+.v5Form .formEnd{margin:13px 0 5px}
+@media(max-width:490px){
+ .v5Form .v5Pair{grid-template-columns:1fr;gap:0}
+ .v5Form .v5File{grid-template-columns:minmax(0,1fr) 58px}
+ .v5Form .v5File label{grid-column:1/-1}
+ .modalfoot .textbtn{padding:4px;font-size:12px}
+}
 .light .vrow .m{--clr:#c56642}.light .vrow .d{--clr:#3576c7}.light .vrow .l{--clr:#148775}
 .heroPlay{color:#ede9ff;border:1px solid #f4edff4a;background:#faf8ff0d;border-radius:50%;height:30px;width:30px;margin-left:4px}
 .heroPlay svg,.rowPlay svg{margin-left:1px}

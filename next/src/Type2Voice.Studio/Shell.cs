@@ -26,6 +26,7 @@ internal sealed partial class Shell : W.Window
     private bool quitting, mini, initializing, restoring, closeTray = true;
     private double w = 882, h = 780;
     private string modelStatus = "", output = "", phones = "", studioRoot = "";
+    private (string Id, string Status) v5State;
     private bool ready;
     private JsonObject? state;
     private string Position => Path.Combine(root, "position.json");
@@ -33,7 +34,7 @@ internal sealed partial class Shell : W.Window
     private string Active => Path.Combine(root, "active.txt");
     public Shell(string path)
     {
-        root = path; Title = "Type2Voice 2.0 · 文字转语音";
+        root = path; Title = "Type2Voice 2.1 · 文字转语音";
         var ico = Path.Combine(AppContext.BaseDirectory, "studio.ico");
         Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri(ico));
         Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(25, 26, 34));
@@ -58,7 +59,7 @@ internal sealed partial class Shell : W.Window
         var host = new System.Windows.Controls.Grid();
         host.Children.Add(new System.Windows.Controls.TextBlock
         {
-            Text = "Type2Voice  2.0\n正在加载音色和本地资料…",
+            Text = "Type2Voice  2.1\n正在加载音色和本地资料…",
             Foreground = System.Windows.Media.Brushes.Lavender,
             VerticalAlignment = W.VerticalAlignment.Center,
             HorizontalAlignment = W.HorizontalAlignment.Center,
@@ -71,7 +72,7 @@ internal sealed partial class Shell : W.Window
         menu.Items.Add("显示 Type2Voice", null, (_, _) => Dispatcher.BeginInvoke(Reveal));
         menu.Items.Add("停止播报", null, (_, _) => Dispatcher.BeginInvoke(() => { speech?.Stop(); Post(new { type = "stopped" }); }));
         menu.Items.Add("退出", null, (_, _) => Dispatcher.BeginInvoke(Exit));
-        tray = new Forms.NotifyIcon { Text = "Type2Voice 2.0", Icon = new System.Drawing.Icon(ico), Visible = true, ContextMenuStrip = menu };
+        tray = new Forms.NotifyIcon { Text = "Type2Voice 2.1", Icon = new System.Drawing.Icon(ico), Visible = true, ContextMenuStrip = menu };
         tray.DoubleClick += (_, _) => Dispatcher.BeginInvoke(Reveal);
         StateChanged += (_, _) => { if (WindowState == W.WindowState.Minimized) Hide(); };
         Closing += (_, e) => { if (!quitting) { e.Cancel = true; if (closeTray) Hide(); else Exit(); } };
@@ -79,6 +80,11 @@ internal sealed partial class Shell : W.Window
         writer.Tick += (_, _) => Flush();
         pulse.Tick += (_, _) =>
         {
+            if (speech != null && v5State != (speech.V5.LoadedId, speech.V5.Status))
+            {
+                v5State = (speech.V5.LoadedId, speech.V5.Status);
+                Post(new { type = "v5Status", id = v5State.Id, status = v5State.Status });
+            }
             if (speech == null || modelStatus == speech.Status) return;
             modelStatus = speech.Status; Post(new { type = "model", value = modelStatus });
         };

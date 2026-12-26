@@ -117,7 +117,7 @@ function settingsPage() {
       line('按钮大小', '', select('quickSize', { small: '紧凑', normal: '标准', large: '大号' }, c.quickSize)) +
       line(
         '离线缓存',
-        local() ? '按当前语速、语气和质量在本地生成' : '未缓存的文字会调用合成服务并使用额度',
+        local() ? '按当前语速、语气和质量在本地生成' : cur().src === 'g' ? '由当前 V5 音色在本地生成，日英翻译按设置执行' : '未缓存的文字会调用合成服务并使用额度',
         btn('prepare', '准备缓存', 'soft'),
       ) +
       line('最多显示', '超出行数后可滚动', select('limit', { 1: '1 行', 2: '2 行', 3: '3 行' }, c.limit)) +
@@ -168,6 +168,7 @@ function settingsPage() {
     )
   if (aside === 'local')
     return (
+      v5Section() +
       '<div class="model">' +
       speaker('lu', 46) +
       '<div><b>四时小路</b><p>VoxCPM2 · LoRA 160 · 中文</p></div><div class="grow"></div><span class="tag">' +
@@ -199,13 +200,13 @@ function settingsPage() {
             select('autoLimit', { 3: '3 秒', 6: '6 秒', 10: '10 秒', 20: '20 秒' }, c.autoLimit),
           )
         : '') +
-      line('默认语气', '仅用于本地角色', select('mood', Object.fromEntries(moods.map((x) => [x, x])), db.mood))
+      line('默认语气', '仅用于四时小路', select('mood', Object.fromEntries(moods.map((x) => [x, x])), db.mood))
     )
   if (aside === 'lang')
     return (
       switchRow('languages', '显示语言切换') +
       line('输出语言', '输入始终为中文', select('lang', local() ? { C: '中文' } : languages, db.lang)) +
-      switchRow('ttsOnly', '仅使用本地译文', '关闭时，日英输入会按需调用 MiniMax 翻译') +
+      switchRow('ttsOnly', '仅使用本地译文', '关闭后可按需调用 MiniMax，V5 还需在音色中允许') +
       line('自定义短语词典', '匹配整句，优先于内置译文', btn('glossary', '编辑词典', 'soft')) +
       h('语言试听 · 收到') +
       Object.entries(local() ? { C: '中文' } : languages)
@@ -323,7 +324,7 @@ function voiceEntries() {
     .filter((v) => !v.hidden)
     .filter(
       (v) =>
-        (voiceFilter === 'all' || (voiceFilter === 'star' ? v.star : v.src === voiceFilter)) &&
+        (voiceFilter === 'all' || (voiceFilter === 'star' ? v.star : v.src === voiceFilter || (voiceFilter === 'l' && v.src === 'g'))) &&
         (v.name + providers[v.src] + v.type).toLowerCase().includes(vQuery.toLowerCase()),
     )
   let entry = (v) =>
@@ -339,7 +340,7 @@ function voiceEntries() {
         esc(v.name) +
         '</strong><span>' +
         esc(v.type) +
-        (v.src === 'l' ? ' · ' + esc(model) : keys[v.src] ? '' : ' · 未配置') +
+        (v.src === 'l' ? ' · ' + esc(model) : v.src === 'g' ? ' · ' + esc(v5Label(v)) : keys[v.src] ? '' : ' · 未配置') +
         '</span></div><div class="grow"></div>' +
         badge(v.id) +
         (db.voice === v.id ? ic('check', 18) : '<i class="placeholder"></i>'),
@@ -372,13 +373,14 @@ function voicePanel() {
       ic('search', 17) +
       input('vsearch', vQuery, '搜索音色、来源或风格', 48) +
       '</label><div class="filters">' +
-      Object.entries({ all: '全部', star: '常用', ...providers })
+      Object.entries({ all: '全部', star: '常用', d:'豆包', m:'MiniMax', l:'本地' })
         .map(([id, n]) => pill('voiceFilter', id, n, voiceFilter === id))
         .join('') +
       '</div><div id="voiceList">' +
       voiceEntries() +
       '</div><div class="modalfoot">' +
       btn('addVoice', ic('plus', 15) + '添加音色', 'textbtn') +
+      btn('v5New', '导入 V5', 'textbtn', '导入 GPT-SoVITS V5 本地音色') +
       '<div class="grow"></div>' +
       btn('settings', ic('settings-2', 15) + '管理服务', 'textbtn', '', 'voices') +
       '</div>',
@@ -395,9 +397,10 @@ function formEnd(label = '保存') {
 }
 function editDialog() {
   const { type, id } = editor
+  if (type === 'v5') return v5Dialog()
   if (type === 'about')
     return dialog(
-      'Type2Voice 2.0',
+      'Type2Voice 2.1',
       '<div class="form"><p>Enter 发送，Shift + Enter 换行，Esc 取消播报和等待中的任务。</p><p>点击头像切换音色。播放键仅耳机试听，纸飞机将语音发送至输出设备。</p><p>右键编辑快捷按钮，拖动排序。发言右侧的更多菜单可将语音固定到快捷栏。</p>' +
         btn('quit', '退出软件', 'soft') +
         '</div>',
@@ -429,9 +432,7 @@ function editDialog() {
       '管理音色',
       '<div class="form">' +
         fld('显示名称', input('vLabel', v.name, '', 40)) +
-        '<p class="full">' +
-        esc(v.vid) +
-        '</p>' +
+        (v.src === 'g' ? btn('v5Edit', '配置 V5 权重和参考音频', 'soft', '', v.vid) : '<p class="full">' + esc(v.vid) + '</p>') +
         btn('vDelete', '移除音色', 'soft danger', '', id) +
         formEnd() +
         '</div>',
@@ -535,7 +536,7 @@ function editDialog() {
     return dialog(
       '添加音色',
       '<div class="form">' +
-        fld('服务商', select('src', { d: '豆包', m: 'MiniMax' }, 'd')) +
+          fld('服务商', select('src', { d: '豆包', m: 'MiniMax', g:'GPT-SoVITS V5（本地）' }, 'd')) +
         fld('音色名称', input('vName', '', '输入显示名称', 22)) +
         fld('音色 ID', input('vId', '', '输入 Speaker ID 或 Voice ID', 180)) +
         note('请填写服务商对应的音色 ID，密钥在「音色与服务」中设置。') +

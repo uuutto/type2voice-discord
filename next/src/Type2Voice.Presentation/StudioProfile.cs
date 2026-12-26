@@ -99,10 +99,12 @@ public static class StudioProfile
     public static string Endpoint(string region) => region == "io" ? "wss://api.minimax.io/ws/v1/t2a_v2" : "wss://api.minimaxi.com/ws/v1/t2a_v2";
     public static SpeechRequest Request(string text, string source, string voice, string language, double speed, string model, string region, string custom)
     {
-        if (source is not ("d" or "m")) throw new ArgumentException("请选择有效的云端音色。");
+        if (source is not ("d" or "m" or "g")) throw new ArgumentException("请选择有效的合成音色。");
         var lang = language switch { "C" => "Chinese", "J" => "Japanese", "E" => "English", _ => throw new ArgumentException("无效语言") };
         var profile = lang == "Chinese" ? null : MiniMaxTextTranslator.Profile + (custom.Length == 0 ? "" : ":" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(custom))));
-        var r = new SpeechRequest(text, voice, source == "d" ? "seed-tts-2.0" : model, speed, Language: lang, Endpoint: source == "d" ? DoubaoProvider.Endpoint : Endpoint(region), TranslationProfile: profile);
+        // V5 shares the phrase cache and optional translator, never a cloud synthesizer.
+        var providerModel = source switch { "d" => "seed-tts-2.0", "g" => "GPT-SoVITS-v5", _ => model };
+        var r = new SpeechRequest(text, voice, providerModel, speed, Language: lang, Endpoint: source == "d" ? DoubaoProvider.Endpoint : Endpoint(region), TranslationProfile: profile);
         r.Validate();
         return r;
     }
@@ -119,7 +121,7 @@ public static class StudioProfile
         var ids = new HashSet<string>();
         foreach (var voice in voices)
         {
-            if (voice is not JsonObject v || v["src"]?.ToString() is not ("d" or "m" or "l") ||
+            if (voice is not JsonObject v || v["src"]?.ToString() is not ("d" or "m" or "l" or "g") ||
                 v["id"]?.GetValue<string>() is not { Length: > 0 } id || !ids.Add(id) ||
                 v["name"]?.GetValue<string>() is not { Length: > 0 } ||
                 v["vid"]?.GetValue<string>() is not { Length: > 0 } ||

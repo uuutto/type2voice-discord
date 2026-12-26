@@ -70,6 +70,7 @@ function night() {
 }
 const skyline=night()
 const colors={
+  v5:['#abebe9','#46889a','#26465e','#478e9b','#9ff6d6','#ffe691'],
   fei:['#a5baff','#667cdc','#243056','#4a599b','#91a4ee','#a6caff'],
   vv:['#f3b5da','#cb82ce','#5d2d67','#914976','#d983ad','#ffc9ee'],
   lu:['#d7b8ff','#9a7ad8','#4d386e','#b599e7','#efe6ff','#ffd492'],

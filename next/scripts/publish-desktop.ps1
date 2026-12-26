@@ -31,9 +31,10 @@ foreach ($name in @('Install.cmd','Install.ps1')) {
 Copy-Item -LiteralPath (Join-Path $taskRoot 'next\STUDIO.md') -Destination (Join-Path $taskDestination 'README.md')
 & (Join-Path $taskDestination 'Install.ps1') -CheckOnly
 $personal = Get-ChildItem -LiteralPath $taskDestination -File -Recurse -Force | Where-Object {
-    $_.Extension -in @('.sqlite3','.f32','.pcmcache','.wav','.mp3','.log','.yaml','.pyc','.pt','.safetensors') -or
+    $_.Extension -in @('.sqlite3','.f32','.pcmcache','.wav','.mp3','.log','.yaml','.pyc','.pt','.safetensors','.ckpt','.pth','.index','.onnx',
+        '.flac','.ogg','.m4a','.aac','.pcm','.key','.pem','.pfx','.env','.db','.yml') -or
     ($_.Extension -eq '.json' -and $_.Name -notin @('Type2Voice.deps.json','Type2Voice.runtimeconfig.json'))
 }
 if ($personal) { throw 'Unexpected personal files in publish directory. Packaging stopped.' }
-Compress-Archive -Path (Join-Path $taskDestination '*') -DestinationPath (Join-Path $taskRoot '.artifacts\Type2Voice-2.0-win-x64.zip') -Force
-Write-Output (Join-Path $taskRoot '.artifacts\Type2Voice-2.0-win-x64.zip')
+Compress-Archive -Path (Join-Path $taskDestination '*') -DestinationPath (Join-Path $taskRoot '.artifacts\Type2Voice-2.1.0-win-x64.zip') -Force
+Write-Output (Join-Path $taskRoot '.artifacts\Type2Voice-2.1.0-win-x64.zip')

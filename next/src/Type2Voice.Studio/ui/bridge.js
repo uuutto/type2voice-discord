@@ -279,7 +279,7 @@ function previewVoice(id) {
     toast('请在「音频与播报」中选择试听设备')
     return
   }
-  let saved = [...db.favs, ...db.history].find(
+  let saved = v.src !== 'g' && [...db.favs, ...db.history].find(
     (r) => r.v === id && r.key && !r.file && r.l === 'C' && r.rate === v.speed,
   )
   const r = saved ? { ...saved } : entry('你好，很高兴认识你。', v, 'C')
@@ -297,6 +297,8 @@ function useVoice(id) {
       toast('四时小路目前支持中文，已切换为中文')
     }
     if (!activeModel()) loadModel()
+  } else if (cur().src === 'g') {
+    if (!v5Linked.has(cur().vid)) toast('请在「本地模型」中重新关联 V5 权重')
   } else if (!keys[cur().src]) toast('尚未设置' + providers[cur().src] + '密钥，已缓存内容仍可使用')
   save()
   volume()
@@ -317,6 +319,7 @@ function stateLabel() {
   if (ready) return '待发送'
   if (!isReady) return '设备未连接'
   if (local()) return '本地 · ' + model
+  if (cur().src === 'g') return notice || '本地 · ' + v5Label(cur())
   return notice || '就绪'
 }
 function syncAuditions() {
@@ -398,6 +401,8 @@ function finish(msg, t) {
 function handleHost(msg) {
   if (msg.type === 'init') {
     db = msg.state
+    v5Linked.clear()
+    for (const id of msg.linked || []) v5Linked.add(id)
     returnMini = false
     devices = msg.devices
     keys = msg.keys
@@ -414,6 +419,13 @@ function handleHost(msg) {
     return
   }
   if (!db) return
+  if (msg.type.startsWith('v5')) return v5Message(msg)
+  if (msg.type === 'error' && editor?.type === 'v5') {
+    editor.saving = false
+    $('#err').textContent = msg.error
+    $('#err').scrollIntoView({block:'nearest'})
+    return
+  }
   if (
     msg.type === 'started' ||
     msg.type === 'stage' ||

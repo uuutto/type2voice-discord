@@ -1,4 +1,5 @@
 function saveForm() {
+  if (editor.type === 'v5') return v5Save()
   const { type, id } = editor,
     err = (m) => {
       $('#err').textContent = m
@@ -155,6 +156,17 @@ function handle(action, val, el) {
     r = item(val),
     q = db.quick.find((q) => q.id === val)
   switch (action) {
+    case 'v5New':
+      v5Edit()
+      return
+    case 'v5Pick':
+      post('v5Pick', {field:val})
+      return
+    case 'v5Warm':
+    case 'v5Unload':
+    case 'v5Edit':
+      post(action, {id:val})
+      return
     case 'dismiss':
       dismiss()
       return
@@ -245,6 +257,10 @@ function handle(action, val, el) {
       const alt = voices().find((x) => x.id !== val && !x.hidden)
       if (!alt || val === 'lu') return toast('请保留本地模型及至少一个可用音色')
       getV(val).hidden = true
+      if (getV(val).src === 'g') {
+        v5Linked.delete(getV(val).vid)
+        post('v5Forget', {id:getV(val).vid})
+      }
       if (db.voice === val) useVoice(alt.id)
       else {
         editor = null
@@ -534,6 +550,7 @@ document.addEventListener('change', (e) => {
     save()
     return
   }
+  if (k === 'src' && el.value === 'g') return v5Edit()
   if (!k || editor) return
   if (k === 'lang') db.lang = el.value
   else if (k === 'mood') db.mood = el.value

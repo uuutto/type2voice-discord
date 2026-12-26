@@ -4,13 +4,13 @@
 在 Windows 上输入中文，用豆包、MiniMax 或本地音色说出来。</p>
 
 <p align="center">
-  <a href="https://github.com/uuutto/type2voice-discord/releases/download/v2.0.0/Type2Voice-2.0-win-x64.zip"><strong>下载 Windows 版 v2.0.0</strong></a>
+  <a href="https://github.com/uuutto/type2voice-discord/releases/download/v2.1.0/Type2Voice-2.1.0-win-x64.zip"><strong>下载 Windows 版 v2.1.0</strong></a>
   · <a href="https://github.com/uuutto/type2voice-discord/releases/latest">最新版本与校验文件</a>
   · <a href="next/STUDIO.md">完整使用手册</a>
 </p>
 
 <p align="center">
-  <a href="#安装与启动">安装</a> · <a href="#配置豆包语音">豆包</a> · <a href="#配置-minimax">MiniMax</a> · <a href="#接入-discord">Discord</a> · <a href="#音色与语言">音色与语言</a> · <a href="#本地四时小路">本地模型</a> · <a href="#常见问题">常见问题</a>
+  <a href="#安装与启动">安装</a> · <a href="#配置豆包语音">豆包</a> · <a href="#配置-minimax">MiniMax</a> · <a href="#接入-discord">Discord</a> · <a href="#音色与语言">音色与语言</a> · <a href="#gpt-sovits-v5">GPT-SoVITS V5</a> · <a href="#本地四时小路">四时小路</a> · <a href="#常见问题">常见问题</a>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 - **边合成边播放**　云端语音支持流式播放。新消息默认打断上一句，也能切到「连续播报」提前合成下一句，或用「顺序播放」逐句读完。
 - **点头像换声音**　豆包、MiniMax 和本地音色在同一个音色库里。按来源筛选，点星标加入常用，每个音色可以设置不同的语速和音量。
-- **中文输入，三语输出**　用云端音色说中文、日文或英文。常用游戏术语可以自己写译文，避免每次重新翻译。
+- **中文输入，三语输出**　用云端或 GPT-SoVITS V5 音色说中文、日文或英文。常用游戏术语可以自己写译文，避免每次重新翻译。
 - **常用语一键发出**　把「收到」「不赖」「不行」「我靠」换成自己的口头禅。提前合成后，带绿点的短语可以直接播放。
 - **保留喜欢的那一遍**　在最近发言中点星标，收藏这次合成的原声。支持分文件夹整理、裁剪副本、导入 WAV / MP3 和导出 WAV。
 - **只留需要的控件**　可隐藏语言、快捷发言和记录区。游戏时切到迷你模式并置顶，默认关闭窗口后常驻托盘。
@@ -37,6 +37,7 @@
 | 用清脆女声、温暖闺蜜等音色说话 | 只配 [MiniMax](#配置-minimax) |
 | 输入任意中文，自动翻译成日文或英文再播报 | MiniMax 文本服务权限。使用豆包音色时还要配置豆包语音 |
 | 只想播放已有音频 | 在「收藏夹 → 导入音频」选择 WAV / MP3，无需 API Key |
+| 已有 GPT-SoVITS V5 的 `.ckpt` 和 `.pth` | 准备 V5 引擎和 3–10 秒参考录音，[导入 Dev / Turbo 音色](#gpt-sovits-v5) |
 | 已有四时小路专用工作室 | 直接配置 [本地模型](#本地四时小路)，只支持中文 |
 
 **建议先用耳机试听，再接入 Discord。** 这样能把语音服务和虚拟声卡分开测试。只在本机播放可以跳过虚拟声卡安装。
@@ -49,14 +50,14 @@
 2. 右键 ZIP，选择「全部解压」，解压到一个单独的文件夹。保留其中的 `ui`、`local` 和 DLL 等文件。
 3. 想直接使用，双击 `Type2Voice.exe`。想创建桌面快捷方式，双击 `Install.cmd`，程序会安装到 `%LOCALAPPDATA%\Programs\Type2Voice\Studio`。
 4. 点击右上角齿轮，进入「音频与播报」。把「耳机试听设备」设为实际使用的耳机。若只有一副耳机且它已被选作「发送设备」，先把「发送设备」改回「选择设备」，再选耳机试听。
-5. 按下方教程配置一家语音服务，点主窗口头像，选中该服务的音色。点**头像旁的三角形**试听，声音只会送往耳机。
+5. 按下方教程配置一家语音服务或导入本地音色，点主窗口头像，选中该服务的音色。点**头像旁的三角形**试听，声音只会送往耳机。
 
 若窗口无法显示或提示缺少 WebView2，请安装微软的 [WebView2 常青运行时](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/)，再重新启动。
 
 <details>
 <summary>校验下载、更新与备份</summary>
 
-- 在下载目录打开 PowerShell，运行 `Get-FileHash .\Type2Voice-2.0-win-x64.zip -Algorithm SHA256`，将结果与同一版本的 `.sha256` 文件对照。
+- 在下载目录打开 PowerShell，运行 `Get-FileHash .\Type2Voice-2.1.0-win-x64.zip -Algorithm SHA256`，将结果与同一版本的 `.sha256` 文件对照。
 - 更新前可在「设置 → 记录与存储 → 备份资料库」保存一份备份。右键系统托盘图标选「退出」，再完整解压新版本。安装版重新运行 `Install.cmd`，直接运行版打开新文件夹里的程序。
 - 两种启动方式默认共用 `%USERPROFILE%\.Type2Voice\Studio`。备份可能包含私人文字和录音，请勿公开上传。
 
@@ -145,9 +146,9 @@ Type2Voice 将语音送进虚拟声卡的一端，Discord 从另一端收音。*
 
 ### 用中文输入，播报日文或英文
 
-选云端音色后，在主窗口切换「中文 / 日文 / 英文」。第一次可以在「设置 → 语言与翻译」用「收到」试听三种语言。
+选云端或 GPT-SoVITS V5 音色后，在主窗口切换「中文 / 日文 / 英文」。第一次可以在「设置 → 语言与翻译」用「收到」试听三种语言。
 
-- 「收到」「不赖」「不行」「我靠」已有日英译文。其他句子会优先匹配自定义词典和翻译缓存，缺少译文时调用 MiniMax。不同音色对外语的支持会有差异。
+- 「收到」「不赖」「不行」「我靠」已有日英译文。其他句子会优先匹配自定义词典和翻译缓存，缺少译文时云端音色默认调用 MiniMax，V5 音色需单独允许在线翻译。不同音色对外语的支持会有差异。
 - 在「编辑词典」中每行填写一组 `中文|日文|英文`，例如 `跟我走|ついてきて。|Follow me.`。输入时要与中文一栏整句匹配，包括标点。
 - 打开「仅使用本地译文」可停止在线翻译。没有可用译文时，程序会提示补充词典。使用云端音色合成新语音时，仍会把待播报文字发送给对应服务。
 
@@ -161,6 +162,22 @@ Type2Voice 将语音送进虚拟声卡的一端，Discord 从另一端收音。*
 | 连续播报 | 有几句话要按顺序说完 | 选「连续播报」，播放当前句时会准备下一句，最多排队 5 条 |
 
 在应用窗口内，<kbd>Enter</kbd> 提交，<kbd>Shift</kbd> + <kbd>Enter</kbd> 换行，<kbd>Esc</kbd> 关闭当前弹层或停止播报。软件不注册全局快捷键。想看合成速度，可在「界面与外观」打开「显示首段音频延迟」。计时到第一段音频写入播放缓冲区为止，队友听见声音还需要经过声卡、Discord 和网络传输。
+
+## GPT-SoVITS V5
+
+支持 **V5 Dev 和 V5 Turbo**。Type2Voice 直接调用本机引擎，不需要启动 WebUI、设置端口或配置语音 API Key。只加载可信来源的 Python 环境与权重，并确认你有权使用所选声音。发布包不含模型、参考音频或 Python 环境。
+
+1. 从 [GPT-SoVITS 项目](https://github.com/bilibili/GPT-SoVITS) 的 [Windows 整合包列表](https://huggingface.co/lj1995/GPT-SoVITS-windows-package/tree/main) 选择 **V5** 版，完整解压。已有可运行的 V5 环境可直接使用。保留预训练模型目录，其中要有 BERT、HuBERT 和 [V5 声码器及所需底模](https://huggingface.co/lj1995/GPT-SoVITS/tree/main/gsv-v5-pretrained)。
+2. 点主窗口头像 → **导入 V5**，或打开「设置 → 本地模型 → GPT-SoVITS V5 → 添加音色」。填写音色名称，选择包含 `GPT_SoVITS` 子目录的整合包根目录。程序自动查找 `runtime\python.exe`，使用自建环境时可手动指定解释器。
+3. 分别选择同一套音色的 GPT **`.ckpt`** 和 SoVITS **`.pth`**。程序加载时会识别 Dev 或 Turbo。权重可保留在原位置，无需复制到四时小路的工作室。
+4. 选择一段 **3–10 秒、清晰、单人说话的 WAV**。填写录音中的实际原文和录音语言。通过「浏览」选择 WAV 时会尝试读取同名 TXT。例如日语录音应填日文原文并选「日文」，中文发言仍在主窗口输入。
+5. 点「保存并选用」，回到主窗口点头像旁的三角形试听。确认能发声后，沿用原来的 [Discord 音频设置](#接入-discord)。后续可以在音色库的「本地」分类切换音色，点「… → 配置 V5 权重和参考音频」修改文件。
+
+<p align="center"><img src="docs/sovits.png" width="570" alt="导入 GPT-SoVITS V5 音色，选择引擎、两份权重、参考录音、原文和录音语言"></p>
+
+**想更快开口**　推理设备先选「自动」。CPU 合成可能需要几十秒。可以先到「本地模型」点「预加载」，再到「快捷发言」点「准备缓存」。长文本按句返回，接入 24 kHz 单声道播放链路。一次保留一个 V5 音色，空闲 10 分钟后释放。打断尚未完成的推理会结束工作进程，下次合成新句子需要重新加载。
+
+**语言与隐私**　中文合成在本机完成。日英优先用词典、内置短语或翻译缓存。缺少译文时，只有在该音色勾选允许 MiniMax 在线翻译、关闭「仅使用本地译文」且配置 MiniMax 后，才会在线翻译待发言文字。参考音频、原文和权重不会发送给翻译服务。路径与原文只保存在本机资料目录的 `sovits` 子目录，换电脑恢复资料库后请重新关联文件。备份仍可能含个人发言文字和已保存的合成语音。
 
 ## 本地四时小路
 
@@ -201,9 +218,9 @@ Type2Voice 将语音送进虚拟声卡的一端，Discord 从另一端收音。*
 .\next\scripts\publish-desktop.ps1
 ```
 
-成功后双击根目录的 `启动.bat`，或使用 `.artifacts\Type2Voice-2.0-win-x64.zip`。桌面应用入口位于 `next/src/Type2Voice.Studio`，另见 [CLI 说明](next/README.md)。
+成功后双击根目录的 `启动.bat`，或使用 `.artifacts\Type2Voice-2.1.0-win-x64.zip`。桌面应用入口位于 `next/src/Type2Voice.Studio`，另见 [CLI 说明](next/README.md)。
 
-默认测试不调用付费服务。要验证本地合成，可将 `TYPE2VOICE_TEST_STUDIO` 设置为工作室的绝对路径。验证虚拟声卡前请退出通话，以下命令会实际输出测试音。
+默认测试不调用付费服务。将 `TYPE2VOICE_TEST_V5` 设为本机可信的 `sovits` 音色 JSON 绝对路径可运行 V5 权重加载和分句合成测试。要验证本地合成，可将 `TYPE2VOICE_TEST_STUDIO` 设置为工作室的绝对路径。验证虚拟声卡前请退出通话，以下命令会实际输出测试音。
 
 ```powershell
 $env:TYPE2VOICE_TEST_CABLE = 'CABLE Input'

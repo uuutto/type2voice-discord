@@ -18,10 +18,20 @@ internal sealed class SpeechEngine : IAsyncDisposable
     private string hardware = "";
     private int idle;
     private LocalVoice? local;
+    public SovitsEngine V5 { get; }
     public string Status => local?.Status ?? "未加载";
     public SpeechEngine(string data, StudioStore library, StudioAudio output, Action<object> send)
     {
         store = library; audio = output; post = send; cloud = new(data);
+        V5 = new(data, Path.Combine(AppContext.BaseDirectory, "local", "sovits_worker.py"));
+    }
+
+    private SpeechRequest Request(Utterance u, out SovitsSelection? selected)
+    {
+        selected = null;
+        if (u.Source != "g") return CloudVoice.Request(u);
+        selected = V5.Resolve(u.Voice);
+        return CloudVoice.Request(u with { Voice = "v5:" + selected.Id + ":" + selected.Revision });
     }
 
     public async Task Model(bool load, string path, string device, int minutes)
@@ -65,11 +75,11 @@ internal sealed class SpeechEngine : IAsyncDisposable
                     ok = size > 0;
                     if (ok && size <= 960000 && pinned.Count < 48) pinned.TryAdd(u.Clip, store.Read(u.Clip));
                 }
-                else if (u.Source != "l") ok = await cloud.Find(CloudVoice.Request(u), shutdown.Token) != null;
+                else if (u.Source != "l") ok = await cloud.Find(Request(u, out _), shutdown.Token) != null;
                 else continue;
                 post(new { type = "cached", ticket = u.Ticket, ok });
             }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException or OperationCanceledException) { }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException or OperationCanceledException or InvalidOperationException or UnauthorizedAccessException) { }
         }
     }
     public void Run(Utterance u)
@@ -99,7 +109,9 @@ internal sealed class SpeechEngine : IAsyncDisposable
         void Stage(string stage) => post(new { type = "stage", ticket, stage });
         try
         {
-            if (!cached && !localJob) request = CloudVoice.Request(u);
+            SovitsSelection? selected = null;
+            if (!cached && !localJob) request = Request(u, out selected);
+            if (selected != null && !selected.Profile.Online) u = u with { LocalOnly = true };
             async IAsyncEnumerable<float[]> Source([System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
             {
                 await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
@@ -128,6 +140,18 @@ internal sealed class SpeechEngine : IAsyncDisposable
                     Stage("正在翻译");
                     translated = await cloud.Translate(u, r, false, ct).ConfigureAwait(false);
                     r = r with { Text = translated };
+                }
+                if (selected != null)
+                {
+                    Stage(V5.LoadedId == selected.Id ? "V5 合成中" : "正在加载 V5");
+                    await foreach (var samples in V5.Synthesize(selected, r.Text, u.Lang, u.Speed, ct).ConfigureAwait(false))
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        count += samples.Length;
+                        parts.Add(samples);
+                        yield return samples;
+                    }
+                    yield break;
                 }
                 Stage("正在合成");
                 await foreach (var chunk in cloud.Synthesize(u.Source, r, ct).ConfigureAwait(false))
@@ -187,6 +211,7 @@ internal sealed class SpeechEngine : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         shutdown.Cancel(); Stop();
+        await V5.DisposeAsync();
         if (local != null) await local.DisposeAsync();
         try { await Task.WhenAll(running.Values).WaitAsync(TimeSpan.FromSeconds(4)); } catch (TimeoutException) { }
         await audio.DisposeAsync(); cloud.Dispose(); shutdown.Dispose();
